@@ -1,0 +1,26 @@
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  cypress:
+    image: cypress/included:12.14.0
+    depends_on:
+      web:
+        condition: service_healthy
+    working_dir: /e2e
+    environment:
+      - CYPRESS_BASE_URL=http://web
+    tty: true
+    stdin_open: true
+    volumes:
+      - ./:/e2e
